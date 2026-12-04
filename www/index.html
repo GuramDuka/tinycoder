@@ -616,9 +616,9 @@
       <div class="card reveal">
         <div class="ico">🎮</div>
         <h3>CUDA GPU Offload</h3>
-        <p>Full-model GPU offload with cuBLAS tensor-core prefill, on-the-fly dequant GEMV decode and flash attention — with automatic CPU fallback when CUDA is unavailable.</p>
+        <p>Full-model GPU offload: cuBLAS tensor-core prefill on sm_70+, flash attention on sm_75+, and on-the-fly dequant GEMV decode. Scalar, dp4a and no-MMA fallbacks keep older cards such as sm_60 and sm_70 running, with automatic CPU fallback when CUDA is unavailable.</p>
         <div class="tags">
-          <span class="tag p">cuBLAS</span><span class="tag g">FP16 GEMM</span><span class="tag">GEMV</span>
+          <span class="tag p">cuBLAS</span><span class="tag g">FP16 GEMM</span><span class="tag">GEMV</span><span class="tag">sm_60+</span>
         </div>
       </div>
 
@@ -658,6 +658,53 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ GPU TIERS ============ -->
+<section id="gpu-tiers">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">GPU support tiers</div>
+      <h2>Tensor cores when present, fallbacks when not</h2>
+      <p>Tensor-core prefill needs sm_70 and flash attention needs sm_75, but scalar, dp4a and no-MMA fallbacks keep older cards running. Measured here on qwen2.5-coder-0.5b-q8_0.gguf (Q8_0, 24 layers, full offload), 128 tokens greedy, mean of 3 runs - measurements, not guarantees.</p>
+    </div>
+
+    <div class="models">
+      <div class="model-card reveal">
+        <div class="m-name">sm_60 <span class="chip">Tested</span></div>
+        <ul>
+          <li><span>Tesla P100 16 GB</span><samp>46.03 tok/s</samp></li>
+          <li><span>Scalar/dp4a fallback</span><samp>256 tok coherent</samp></li>
+        </ul>
+      </div>
+
+      <div class="model-card reveal">
+        <div class="m-name">sm_61 <span class="chip">Build-only</span></div>
+        <ul>
+          <li><span>Compiles, LDSM=0</span><samp>compute_61</samp></li>
+          <li><span>Never executed</span><samp>no GPU</samp></li>
+        </ul>
+      </div>
+
+      <div class="model-card reveal">
+        <div class="m-name">sm_70 <span class="chip">Tested</span></div>
+        <ul>
+          <li><span>Tesla V100-SXM2-16GB</span><samp>183.66 tok/s</samp></li>
+          <li><span>Needs TINYCODER_GPU_GRAPH=0</span><samp>graph SIGSEGV</samp></li>
+        </ul>
+      </div>
+
+      <div class="model-card reveal">
+        <div class="m-name">sm_75+ <span class="chip">Unchanged</span></div>
+        <ul>
+          <li><span>Tensor cores + flash attn</span><samp>on</samp></li>
+          <li><span>Default build targets</span><samp>75;80;86</samp></li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top:26px;color:var(--text-1);font-size:0.9rem;text-align:center">Build: <code>cmake -DENABLE_CUDA=ON -DTINYCODER_CUDA_ARCHITECTURES='60;61;70' ..</code> - command-line <code>CMAKE_CUDA_ARCHITECTURES</code> wins over <code>TINYCODER_CUDA_ARCHITECTURES</code>, default <code>75;80;86</code>. EXL3 requires sm_75 or newer and is refused on Pascal.</p>
   </div>
 </section>
 

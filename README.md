@@ -102,8 +102,12 @@ All weights are stored in their **native quantized format** in memory and dequan
 - Per-file SIMD compilation flags (only `SIMDMatMulVec.cpp` compiled with AVX/AVX-512/AMX flags)
 
 ### 🎮 CUDA GPU Support
-- Full-model GPU offload engine (prefill via cuBLAS fp16 tensor-core GEMM,
-  decode via quantized on-the-fly-dequant GEMV kernels, flash attention)
+- Full-model GPU offload engine
+  - Prefill via cuBLAS fp16 tensor-core GEMM (requires sm_70 or newer)
+  - Flash attention (requires sm_75 or newer)
+  - Decode via quantized on-the-fly-dequant GEMV kernels
+  - Scalar, dp4a and no-MMA fallbacks keep older architectures running: sm_60
+    (Tesla P100) and sm_70 (Tesla V100) are tested; see GPU Support Tiers below
 - **Enabled by default** in builds compiled with `ENABLE_CUDA=ON`
   (`./scripts/build.sh` / `npm run build:native`); all layers are offloaded
 - **Opt out** with `TINYCODER_GPU=0` (forces the CPU path);
@@ -249,6 +253,38 @@ code .
 | `ENABLE_AMX` | OFF | Intel AMX (Advanced Matrix Extensions) |
 | `ENABLE_OPENMP` | ON | OpenMP thread parallelism |
 | `BUILD_TESTS` | ON | Build unit tests (Google Test) |
+
+### GPU Support Tiers
+
+Tensor-core prefill needs sm_70 and flash attention needs sm_75, but the engine
+still runs below that through scalar, dp4a and no-MMA fallbacks. Measured here on
+`qwen2.5-coder-0.5b-q8_0.gguf` (Q8_0, 24 layers, full offload), 128 tokens greedy,
+mean of 3 runs, driver 580.196.07 with CUDA 12.8. These are measurements, not
+guarantees.
+
+| Architecture | Status | Evidence |
+|--------------|--------|----------|
+| `sm_60` | Tested | Tesla P100 16 GB: 46.03 tok/s decode; 256 tokens ran coherent at 45.5 tok/s; scalar/dp4a fallback |
+| `sm_61` | Build-only | Compiles to `arch=compute_61,code=[sm_61]` with `LDSM=0` in all 24 CUDA objects; never executed, no sm_61 GPU available |
+| `sm_70` | Tested | Tesla V100-SXM2-16GB: 183.66 tok/s decode with `TINYCODER_GPU_GRAPH=0`; CUDA-graph decode capture currently SIGSEGVs on sm_70 |
+| `sm_75+` | Unchanged | Tensor-core prefill and flash attention enabled; default build targets `75;80;86` |
+
+The 128-token outputs were token-identical on P100 and V100.
+
+Build for older cards with:
+
+```bash
+cmake -DENABLE_CUDA=ON -DTINYCODER_CUDA_ARCHITECTURES='60;61;70' ..
+```
+
+Precedence is `CMAKE_CUDA_ARCHITECTURES` over `TINYCODER_CUDA_ARCHITECTURES`
+over the default `75;80;86` (`CMakeLists.txt:52-82`). The engine is pinned to
+`https://polaris.root.sx/code/duka/tinycoder-inference.git` because upstream
+`mgorshkov/tinycoder-inference` enforces sm_75+ at its `CMakeLists.txt:169`.
+
+Limits: EXL3 quantisation requires sm_75 or newer and is refused on Pascal with
+`EXL3 requires sm_75 or newer`. `nvcc` warns that pre-75 offline compilation is
+scheduled for removal in a future CUDA release.
 
 ### Getting a Model
 
