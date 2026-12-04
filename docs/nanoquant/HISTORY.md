@@ -6,3 +6,4 @@ One line per completed work item.
 - 2026-12-04 | logbook rule | mandatory Logbook and History section appended to AGENTS.md | PASS | AGENTS.md
 - 2026-12-04 | session budget condense | AGENTS.md budget section 34 lines, docs/nanoquant/incidents.md added, dual-remote push bullet | PASS | AGENTS.md, docs/nanoquant/incidents.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
 - 2026-12-04 | git remotes rule | upstream fetch-only section appended to AGENTS.md | PASS | AGENTS.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
+- 2026-12-04 | remove dead plain-push bullet | AGENTS.md logbook section: stale plain-push bullet removed, no-force clause merged into dual-remote bullet | PASS | AGENTS.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md

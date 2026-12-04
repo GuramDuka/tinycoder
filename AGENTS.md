@@ -59,11 +59,10 @@ At the end of a work item, in the same turn it lands:
 `git add ACTION-LOG.md docs/nanoquant/HISTORY.md <that item's own files> && git commit -m "<scope>: <item>" && git push`
 
 - This rule overrides the `git_commit_on_gate_pass` default: commit and push at every task boundary regardless.
-- Push the configured remote and current branch with plain `git push`. Never `--force`, never `--force-with-lease`, never rewrite published history.
 - If no remote is configured, the push fails, or the branch is protected: record the exact error text in `HISTORY.md`, report it as a blocker, and do not continue as if the push succeeded.
 - Never stage unrelated changes and never use `git add -A` or `git add .`.
 - A session must not end with unrecorded work: if the item is incomplete, still append its status line and paths.
-- Push every remote that carries the branch explicitly: `git push origin main` and `git push github main` (origin is polaris, github is GuramDuka/tinycoder); plain `git push` reaches only the tracked remote, so check both exit codes.
+- Push every remote that carries the branch explicitly: `git push origin main` and `git push github main` (origin is polaris, github is GuramDuka/tinycoder); plain `git push` reaches only the tracked remote, so check both exit codes. Never `--force`, never `--force-with-lease`, never rewrite published history.
 
 ## Git Remotes (mandatory)
 
