@@ -7,3 +7,4 @@ One line per completed work item.
 - 2026-12-04 | session budget condense | AGENTS.md budget section 34 lines, docs/nanoquant/incidents.md added, dual-remote push bullet | PASS | AGENTS.md, docs/nanoquant/incidents.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
 - 2026-12-04 | git remotes rule | upstream fetch-only section appended to AGENTS.md | PASS | AGENTS.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
 - 2026-12-04 | remove dead plain-push bullet | AGENTS.md logbook section: stale plain-push bullet removed, no-force clause merged into dual-remote bullet | PASS | AGENTS.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
+- 2026-12-04 | forward CMAKE_CUDA_ARCHITECTURES | TINYCODER_CUDA_ARCHITECTURES default 60;61;70;75;80;86;89;90 sets CMAKE_CUDA_ARCHITECTURES under ENABLE_CUDA before FetchContent, user -D wins | PASS | CMakeLists.txt, ACTION-LOG.md, docs/nanoquant/HISTORY.md

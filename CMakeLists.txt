@@ -49,6 +49,16 @@ option(TINYCODER_COOP_QUANTIZE "Fused FFN act quantize uses cooperative last-arr
 # threads reduces that overhead.
 set(TINYCODER_STEAL_CHUNK "4" CACHE STRING "Fused FFN work-stealing chunk size (tiles)")
 
+# ---- CUDA architectures ----
+# Forwarded to the fetched engine and cmake helper (both read CMAKE_CUDA_ARCHITECTURES).
+# Defaults cover the project's targets plus older cards (sm_60/61/70). A user-provided
+# -DCMAKE_CUDA_ARCHITECTURES always wins; set ours only when it is not already defined.
+set(TINYCODER_CUDA_ARCHITECTURES "60;61;70;75;80;86;89;90" CACHE STRING "CUDA architectures to build for")
+if(ENABLE_CUDA AND NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES "${TINYCODER_CUDA_ARCHITECTURES}" CACHE STRING "CUDA architectures to build for")
+endif()
+message(STATUS "TINYCODER_CUDA_ARCHITECTURES: ${TINYCODER_CUDA_ARCHITECTURES}")
+
 # ---- PIC ----
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
