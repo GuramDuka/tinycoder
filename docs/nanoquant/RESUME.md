@@ -50,6 +50,31 @@ Session rotated 2026-12-04 after the proxy refused the request: `body ~202796 to
   the fused-gemv glue. Deliverable `/mega/tmp/nq.EXL3DBG/root-cause.md`. CHECK THAT
   FILE FIRST - it may already contain the root cause.
 
+## EXL3 ROOT CAUSE (found by the debugger, report
+## `/mega/tmp/nq.EXL3DBG/root-cause.md`, conf 0.88)
+
+Both routes garbage (`ROUTE_MAT: garbage`, `ROUTE_FUSED: garbage`), so the defect is
+not the fused-gemv glue. `EXL3Kernels.cu:1580-1581`
+`sDec[warp][c_perm[j]] = decodeCode(unpackCode(tp,K,j),CB)` feeds a bare K-bit LSB
+index where the codebook is a 16-bit-window hash: for K>=4 the index must be the
+16-bit circular window (code + 16-K successor bits), as `decode_3inst` does. For K=4
+and K=6 the decoded values have the right distribution and zero correlation with the
+truth. The same error exists in the CPU decoder (`EXL3Codec.cpp:135` plus the K>3
+early-out at `:140-142`), which is why CPU-vs-GPU parity passed - **the oracle shared
+the bug, so my "matrix parity exact" evidence was self-consistency, not correctness.**
+Consequence: both arches fail identically, exactly as observed.
+
+- Same gap explains the slowness: no lane-fragment path for K>3 means 256 scalar
+  `unpackCode`+`decodeCode` per tile with scattered shared stores - 15.8 ms/token
+  against a 0.29 ms traffic floor (~55x).
+- Kernel selection in-model: K=4 and K=6 both take `launchFusedSplit` ->
+  `exl3FusedMatVec<CB,SP,true>` GENERIC (148 gemv/token); `gemvK1/V3/V2` are gated
+  K<=3 and never run.
+- FIX (not yet applied): `EXL3Kernels.cu:1580-1581` and `:373-374`, `EXL3Codec.cpp:135`,
+  drop the `:140-142` K>3 early-out, generalise the K=3 window at `:158-168`
+  (3->K, 21->7K, 12->4K, `nw=K*256/32`); also `GpuGemmDispatch.hpp:252`
+  `kTypeEXL3` prefill zero-fill.
+
 ## pxa attention question (user pointer, m00346)
 
 Verdict from `/mega/tmp/nq.PXAATTN/pxa-attn.md`: IGNORE (conf 0.88). Both paths are
