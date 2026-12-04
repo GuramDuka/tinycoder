@@ -89,10 +89,11 @@ message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 # scheduling, thread affinity, CUDA, ...) and the engine's unit tests +
 # benchmarks live there; BUILD_TESTS is forced OFF here because the tests are
 # run standalone inside the inference repository.
+# Use our fork (not upstream) because it carries the lowered sm_60 CUDA arch floor.
 FetchContent_Declare(
     tinycoder_inference
-    GIT_REPOSITORY https://github.com/mgorshkov/tinycoder-inference.git
-    GIT_TAG main
+    GIT_REPOSITORY https://polaris.root.sx/code/duka/tinycoder-inference.git
+    GIT_TAG 52686018c6d3df5fc2ef7e22e68c8cb5596ed7b2
     GIT_SHALLOW TRUE
     CMAKE_ARGS
     -DENABLE_CUDA=${ENABLE_CUDA}
