@@ -278,16 +278,20 @@ namespace {
                             return false;
 
                         if (tsfn) {
-                            bool shouldContinue = true;
-                            auto status = tsfn.BlockingCall([token, text, &shouldContinue](Napi::Env env, Napi::Function jsCallback) {
+                            // Own the flag on the heap: the TSFN callback runs on
+                            // the JS thread and must not touch a worker-stack local.
+                            auto shouldContinue = std::make_shared<std::atomic<bool>>(true);
+                            auto status = tsfn.BlockingCall([token, text, shouldContinue](Napi::Env env, Napi::Function jsCallback) {
                                 auto result = jsCallback.Call({Napi::Number::New(env, token),
                                                                Napi::String::New(env, text)});
                                 if (result.IsBoolean()) {
-                                    shouldContinue = result.As<Napi::Boolean>().Value();
+                                    shouldContinue->store(result.As<Napi::Boolean>().Value());
                                 }
                             });
-                            (void) status;
-                            return shouldContinue;
+                            if (status != napi_ok) {
+                                return false;
+                            }
+                            return shouldContinue->load();
                         }
                         return true;
                     });
