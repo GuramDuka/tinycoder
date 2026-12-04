@@ -32,6 +32,10 @@ SOFTWARE.
 #include <unistd.h>
 #include <vector>
 
+#ifdef USE_CUDA
+#include <cuda_runtime.h>
+#endif
+
 #include "Model.hpp"
 #include "ThreadPool.hpp"
 
