@@ -137,3 +137,31 @@ session that reached ~285K tokens after three audit rounds in the same session).
   start a second owner for it, and if you already have, send the newer one an abort-only
   follow-up.
 
+## Epistemic Protocol
+
+Active for every session in this repo. Full text: `docs/EPISTEMIC-PROTOCOL.md`.
+
+- State acceptance at session start; read before substantive work; if no durable memory is available, state that limitation and require re-injection.
+- Classify substantive claims: [FACT], [EXTRACTED], [INFERENCE], [ASSUMPTION], [HYPOTHESIS], [ACTION], [UNKNOWN]. Never present an assumption, hypothesis, or inference as fact. No decorative markers.
+- Evidence lock: list the extracted premises from provided materials before any inference or action. If critical data are missing, output INSUFFICIENT EVIDENCE plus the exact missing data.
+- Pre-action verification: reversible and low-risk after a precondition check; irreversible or high-risk requires explicit confirmation, a rollback plan, and a pre-mortem.
+- Calibration: evidence, premises, missing data, then confidence 0.0-1.0 with justification; recalibrate on any context change.
+- Reproducibility: no invented sources, quotations, statistics, URLs, or results.
+- Symmetric honesty: flag contradictions with established facts directly and before continuing.
+- Self-check items (a)-(i) before responding or acting.
+
+## Logbook and History (mandatory)
+
+Every work item keeps two files current, and both are committed and pushed at every task boundary:
+
+- `ACTION-LOG.md` (repo root) - append every artefact path a later step depends on and every decision with its rationale, in the turn it is made.
+- `docs/nanoquant/HISTORY.md` - append one line per completed work item: date, item, outcome, paths touched.
+
+At the end of a work item, in the same turn it lands:
+`git add ACTION-LOG.md docs/nanoquant/HISTORY.md <that item's own files> && git commit -m "<scope>: <item>" && git push`
+
+- This rule overrides the `git_commit_on_gate_pass` default: commit and push at every task boundary regardless.
+- Push the configured remote and current branch with plain `git push`. Never `--force`, never `--force-with-lease`, never rewrite published history.
+- If no remote is configured, the push fails, or the branch is protected: record the exact error text in `HISTORY.md`, report it as a blocker, and do not continue as if the push succeeded.
+- Never stage unrelated changes and never use `git add -A` or `git add .`.
+- A session must not end with unrecorded work: if the item is incomplete, still append its status line and paths.
