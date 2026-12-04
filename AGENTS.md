@@ -64,3 +64,9 @@ At the end of a work item, in the same turn it lands:
 - Never stage unrelated changes and never use `git add -A` or `git add .`.
 - A session must not end with unrecorded work: if the item is incomplete, still append its status line and paths.
 - Push every remote that carries the branch explicitly: `git push origin main` and `git push github main` (origin is polaris, github is GuramDuka/tinycoder); plain `git push` reaches only the tracked remote, so check both exit codes.
+
+## Git Remotes (mandatory)
+
+- `upstream` is read-only: `git fetch upstream && git merge upstream/main`. Never push to `upstream`, never force, never rewrite its history.
+- Push only to `origin` and `github`, explicitly and both: `git push origin main && git push github main`. Never push to any other remote, never `--force` or `--force-with-lease`.
+- If `upstream` or `upstream/main` is missing, or a push exits nonzero, report the exact `git remote -v` output and the error as a blocker; never guess a remote name and never rebase to clear a rejection.
