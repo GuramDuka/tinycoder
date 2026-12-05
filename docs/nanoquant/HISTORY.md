@@ -22,3 +22,19 @@ One line per completed work item.
 - 2026-12-04 | EXL3 sm_60/sm_70 gate narrowing (fork d878bc0 WIP) | requireSm75->requireSm60 at uploadLinear/reconstruct/gemv/materializeF16Ex/gemvFused, gemmFusedRawLaunch still sm_75; build60+build70 EXIT=0; parity 324 PASS incl K=6 lm_head 0.000000 and real K=4 shapes; P100 AC1 clean (0 "requires sm_75"), P100 38.32 tok/s @128, V100 63.46 tok/s @128; AC4 FAIL: seqLen==1 decode emits id=79360 "MSN" loop on both GPUs (pre-existing decode-forward defect, gemvFused verified correct), so fork committed WIP and pin NOT bumped | AC1/2/3/5/7 PASS, AC4 FAIL, AC6 SKIP | /mega/tmp/nq.EXL3PORT/final-report.md, engine @d878bc0, docs/nanoquant/HISTORY.md
 - 2026-12-05 | docs: preserve sm60-fast-fp16 note + P100 patch/Apollo harvest | docs/knowledge/sm60-fast-fp16.md (body verbatim, Apollo rev 48ea804), /mega/tmp/nq.P100PATCH/harvest.md; Apollo fp16 verdict = no path, patches 39/6 applicable, fork missing vmad+rows4+HFMA2 | PASS | docs/knowledge/sm60-fast-fp16.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
 - 2026-12-05 | P100 patch harvest verdict is NEGATIVE for the engine | the harvest's "6 applicable" figure was measured against duka/llama.cpp @bab0b79b8, not the pinned engine duka/tinycoder-inference @66b60a97cc2ba1fa2f2f415eb5d60e3620f16b0e: 0 of 6 apply to the engine (git apply --check exit 1 each, no ggml/ tree, no llama-sampler.cpp, no GGML_OP_CPY), so the 39-patch count is not evidence of value for the engine; APPLY 0, DEFER 1 (05-mmvf-f32-pascal, a Pascal F32 small-batch matvec idea needing a deliberate port), REJECT 5 (11-penalties-direct, 14-getrows-narrow-rows, 16-cpy-fastdiv, 20-fuse-add-unary-mul, 38-getrows-q4-0-block); no builds, no commits, baseline tokens [82334,198,2,997] and engine pin unchanged; do not re-litigate | NEGATIVE | /mega/tmp/nq.P100PATCH/triage.md, ACTION-LOG.md, docs/nanoquant/HISTORY.md
+- 2026-12-05 | CppCon2026 std::simd harvest verdict WATCH (0.85), not ADOPT and not IGNORE |
+  Standard state: the deck names no proposal revision; std::simd is C++26 P1928R15, and
+  as shipped today only GCC 16 partially implements <simd> - no libc++ and no MSVC STL.
+  Codegen evidence: "within 10%" of handwritten intrinsics is a target, not a measured
+  throughput number; a 512-bit reduction lowers to an extract/shuffle chain; one example
+  collapses 300+ lines to about 15. Blocking caveat: the guidance is "recompile per native
+  width", with no runtime dispatch, no multiversioning, and nothing on shipping an AVX-512
+  binary to a CPU without AVX-512. Our per-file AVX/AVX-512/AMX build already does that
+  dispatch for src/cpp/core/SIMDMatMulVec.cpp, so std::simd would sit under it, not
+  replace it. Mixed toolchain checked: a separately built C++26 TU linked in is SOUND for
+  our shape (same GCC, static library, raw-pointer ABI, std::simd kept inside the TU), so
+  the C++20 baseline is not the blocker; toolchain maturity and the dispatch gap are.
+  Candidate code points for later review, NOT approved work: SIMDMatMulVec.cpp:407-517,
+  SIMDMatMulVecAVX2.cpp:147-160 and :223, SIMDMatMulVecAVX512.cpp:69-78 and :226,
+  CMakeLists.txt:334-410. Also relevant: Same_Bits, Writing_Low_Latency, Turbocharging,
+  GoogleTest, CUDA_Tile; everything else irrelevant. Report /mega/tmp/nq.CPPCON26/std-simd.md | WATCH | docs/nanoquant/HISTORY.md
