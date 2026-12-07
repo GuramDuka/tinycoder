@@ -104,7 +104,7 @@ All weights are stored in their **native quantized format** in memory and dequan
 ### 🎮 CUDA GPU Support
 - Full-model GPU offload engine
   - Prefill via cuBLAS fp16 tensor-core GEMM (requires sm_70 or newer)
-  - Flash attention (requires sm_75 or newer)
+  - Flash-style fused attention (online softmax) on warp-parallel kernels, every supported architecture; the cuBLAS fp16 tensor-core prefill path requires sm_70
   - Decode via quantized on-the-fly-dequant GEMV kernels
   - Scalar, dp4a and no-MMA fallbacks keep older architectures running: sm_60
     (Tesla P100) and sm_70 (Tesla V100) are tested; see GPU Support Tiers below
@@ -256,7 +256,7 @@ code .
 
 ### GPU Support Tiers
 
-Tensor-core prefill needs sm_70 and flash attention needs sm_75, but the engine
+Tensor-core prefill needs sm_70; attention runs through flash-style warp kernels (online softmax on the FMA pipe) on every supported architecture, so it needs no sm_75, but the engine
 still runs below that through scalar, dp4a and no-MMA fallbacks. Measured here on
 `qwen2.5-coder-0.5b-q8_0.gguf` (Q8_0, 24 layers, full offload), 128 tokens greedy,
 mean of 3 runs, driver 580.196.07 with CUDA 12.8. These are measurements, not
@@ -267,7 +267,7 @@ guarantees.
 | `sm_60` | Tested | Tesla P100 16 GB: 46.03 tok/s decode; 256 tokens ran coherent at 45.5 tok/s; scalar/dp4a fallback |
 | `sm_61` | Build-only | Compiles to `arch=compute_61,code=[sm_61]` with `LDSM=0` in all 24 CUDA objects; never executed, no sm_61 GPU available |
 | `sm_70` | Tested | Tesla V100-SXM2-16GB: 183.66 tok/s decode with `TINYCODER_GPU_GRAPH=0`; CUDA-graph decode capture currently SIGSEGVs on sm_70 |
-| `sm_75+` | Unchanged | Tensor-core prefill and flash attention enabled; default build targets `75;80;86` |
+| `sm_75+` | Unchanged | Tensor-core int8 GEMM enabled; flash-style attention runs on every architecture; default build targets `75;80;86` |
 
 The 128-token outputs were token-identical on P100 and V100.
 
