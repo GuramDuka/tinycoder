@@ -7,12 +7,20 @@ Start a fresh session from this file. Do not load the old transcript.
 - Engine fork `duka/tinycoder-inference` (polaris) `git ls-remote origin`:
   `refs/heads/main = 902df3ed871414149f52813e8ab40e66e03315f7`,
   `refs/heads/tokenizer-locale-classic = 902df3ed...`, `refs/heads/exl3-k4-window = d1e2207...`.
-- `/home/coder/tinycoder` `main` = `40faf03` pushed to origin+github; `CMakeLists.txt:96`
-  `GIT_TAG` = `902df3ed...` and is MODIFIED, **UNCOMMITTED** - the pin raise commit and its
-  `HISTORY.md`/`ACTION-LOG.md` lines were NOT written, and the smoke run did NOT execute.
-  Finish that first: configure `/tmp/opencode/tc-localepin` with `60;61;70`, confirm the
-  checkout, run the P100 smoke (below), then commit `fix: raise engine pin to
-  locale-independent pretokenize` and push origin+github.
+- `/home/coder/tinycoder` `main` = `6f984fc` `fix: raise engine pin to locale-independent
+  pretokenize 902df3e`, PUSHED to origin+github (`40faf03..6f984fc` on both), `CMakeLists.txt:96`
+  `GIT_TAG` = `902df3ed...`, `HISTORY.md` line added, `RESUME.md` in the same commit.
+- Configure at the new pin PASSES: `cmake -S . -B /tmp/opencode/tc-localepin
+  -DCMAKE_CUDA_ARCHITECTURES=60;61;70` exit 0, FetchContent checked out `902df3e`.
+- NOT DONE at shutdown: the P100 smoke. I killed the detached `tinycoder_core` build
+  (pid 3851036, log `/mega/tmp/nq.LOCALEPUB/build.log`, sentinel
+  `/mega/tmp/nq.LOCALEPUB/build.sentinel`) so the machine could power off cleanly - the
+  sentinel was never written. First action in the fresh session: rebuild
+  `--target tinycoder_core` there detached, then the smoke, expecting PROMPT_IDS `9707` and
+  GEN_IDS `82334 198 2 997 366 9665 397 1067`.
+- Engine clone note: `git checkout main` in `/mega/tmp/nq.LOCALE/engine` FAILS - `main` is
+  checked out by worktree `/mega/tmp/nq.LOCALE/base` (clean at `6051005`); the ff-merge and
+  push ran in that worktree instead.
 - Chain on engine `main` since `66b60a9`: `d878bc0` sm_60 gate, `ac3969c` EXL3 K>=4 trellis
   window, `295561d` prefill twin `CUBLAS_OP_N`, `d1e2207` materialise fp16 twin, `e9cafe1`
   window test, `4957284` `cuda_arch_check`, `1146996` locale test, `6051005` `WILL_FAIL`
@@ -88,8 +96,8 @@ Start a fresh session from this file. Do not load the old transcript.
 
 ## Open work, in priority order
 
-1. Finish the pin-raise commit for `902df3e` (see Shipped state) - configure + P100 smoke +
-   commit + push origin+github.
+1. Run the P100 smoke at pin `902df3e` - the commit `6f984fc` already landed and is pushed,
+   so only the smoke is missing (build `tinycoder_core` in `/tmp/opencode/tc-localepin`).
 2. Resolve `int8_q4k_stage_probe` on sub-75 archs, then a full `cmake --build` at the pin
    (full `all`, not named targets) - this is the check that has NEVER passed on P100 archs.
 3. Merge decision: land `merge-upstream-try` on `main` and raise the pin to it, after the
