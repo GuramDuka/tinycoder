@@ -93,7 +93,7 @@ message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 FetchContent_Declare(
     tinycoder_inference
     GIT_REPOSITORY https://polaris.root.sx/code/duka/tinycoder-inference.git
-    GIT_TAG 6051005053e0cbd58d9d44c5f50120db721acbc0
+    GIT_TAG 902df3ed871414149f52813e8ab40e66e03315f7
     GIT_SHALLOW TRUE
     CMAKE_ARGS
     -DENABLE_CUDA=${ENABLE_CUDA}
